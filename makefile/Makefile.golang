@@ -1,0 +1,63 @@
+
+BLUE = \033[0;34m
+NC = \033[0m
+
+GOVULNCHECK_VERSION ?= v1.1.4
+check/vulncheck:
+	@command -v govulncheck > /dev/null >&2 || go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)
+
+TPARSE_VERSION ?= v0.17.0
+check/tparse:
+	@command -v tparse > /dev/null >&2 || go install github.com/mfridman/tparse@$(TPARSE_VERSION)
+
+COBERTURA_VERSION ?= v1.4.0
+check/cobertura:
+	@command -v gocover-cobertura > /dev/null >&2 || go install github.com/boumenot/gocover-cobertura@$(COBERTURA_VERSION)
+
+.PHONY: dependencies
+dependencies: ## Installs dependencies
+	@go mod tidy
+	@go mod download
+
+.PHONY: fmt
+fmt: ## Format the project
+	@gofmt -w -s .
+
+.PHONY: vet
+vet: ## Vet the project
+	@go vet ./...
+
+GOLANGCI_LINT_VERSION ?= v2.5.0
+.PHONY: lint
+lint: ## Lint the project
+	@if ! which golangci-lint > /dev/null; then \
+		go install github.com/golangci/golangci-lint/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION); \
+	fi
+	@echo "Running golangci-lint $(shell golangci-lint version --format=short)"
+	@golangci-lint run --fix ./...
+
+.PHONY: test
+test: check/cobertura check/tparse ## Runs unit tests
+	@set -o pipefail && CGO_ENABLED=1 GOMAXPROCS=1 go test -count=1 -race -covermode=atomic -coverprofile=coverage.out -json $(shell go list ./...) | tparse -all
+	@go tool cover -func coverage.out | grep total | awk '{print "coverage:"" " $$3}'
+	@gocover-cobertura < coverage.out > coverage.xml
+
+.PHONY: prepare
+prepare: ## Prepares the project for the initial run
+	@$(MAKE) dependencies
+
+.PHONY: sanity ## Run all essential targets (runs for all environments)
+sanity: fmt vet clean
+
+.PHONY: clean
+clean: dcd ## Clean the project
+	@rm -rf ./bin
+	@rm -rf coverage*
+
+.PHONY: help
+help: ## Prints this help and exits
+	@echo "Usage: make [target]"
+	@echo "Targets:"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "${BLUE}%-30s${NC} %s\n", $$1, $$2}'
+
+.DEFAULT_GOAL := prepare

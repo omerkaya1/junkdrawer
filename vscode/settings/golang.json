@@ -1,0 +1,69 @@
+{
+    "sqltools.connections": [],
+    "cSpell.words": [],
+    "helm-intellisense.lintFileOnSave": true,
+    "helm-intellisense.excludeFromLinting": [
+        "**/*.gotmpl"
+    ],
+    "[go]": {
+        "editor.insertSpaces": false,
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "always"
+        },
+        "editor.autoIndent": "full",
+        "editor.formatOnType": true,
+        "editor.formatOnPaste": true,
+        "editor.formatOnSaveMode": "modifications",
+        "editor.defaultFormatter": "golang.go",
+        "editor.tabSize": 4
+    },
+    "files.autoSave": "afterDelay",
+    "files.refactoring.autoSave": true,
+    "files.autoSaveDelay": 3000,
+    "go.terminal.activateEnvironment": true,
+    "go.useLanguageServer": true,
+    "go.formatTool": "gofmt",
+    "go.formatFlags": [
+        "-s",
+        "-w"
+    ],
+    "go.vetOnSave": "workspace",
+    "go.lintTool": "golangci-lint",
+    "go.lintOnSave": "workspace",
+    "go.lintFlags": [
+        "--fast",
+        "--fix"
+    ],
+    "go.testEnvVars": {
+        "GOMAXPROCS": "1"
+    },
+    "go.testFlags": [
+        "-race",
+        "-count=1",
+        "-timeout=10s"
+    ],
+    "go.vetFlags": [
+        "-all"
+    ],
+    "go.toolsEnvVars": {},
+    "go.coverShowCounts": true,
+    "go.coverMode": "atomic",
+    "go.coverOnSingleTest": true,
+    "go.inlayHints.compositeLiteralFields": true,
+    "go.inlayHints.rangeVariableTypes": true,
+    "go.inlayHints.functionTypeParameters": true,
+    "go.inlayHints.assignVariableTypes": true,
+    "go.inlayHints.parameterNames": true,
+    "go.inlayHints.compositeLiteralTypes": true,
+    "go.inlayHints.constantValues": true,
+    "go.showWelcome": false,
+    "go.survey.prompt": false,
+    "editor.formatOnSave": true,
+    "files.autoSaveWhenNoErrors": true,
+    "files.autoSaveWorkspaceFilesOnly": true,
+    "files.saveConflictResolution": "overwriteFileOnDisk",
+    "gopls": {
+        "build.buildFlags": []
+    }
+}
